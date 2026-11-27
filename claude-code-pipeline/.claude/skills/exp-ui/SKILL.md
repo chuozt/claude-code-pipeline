@@ -5,11 +5,11 @@ description: Build a Unity uGUI screen or popup from the designer's mock so it m
 
 # /exp-ui — mock → exact, multi-screen, fully wired UI
 
-Distilled from two mobile puzzle UI passes — a card-sort game (CardSort) and a sand-truck game
-(SandTruck): ~30 popups, two gameplay HUDs and a Home screen rebuilt against the mocks, plus every
-trap that cost a round of rework. Names in `code` are from those projects (SS.UI + Puzzle Base
-`_Framework`). This skill is meant to travel: §1.0 describes the popup structure in full, so a new
-project does not need either source project open to copy from. In another project,
+Distilled from three mobile puzzle UI passes — a card-sort game (CardSort), a sand-truck game
+(SandTruck) and a pixel-bus game (BusPixel): ~45 popups, three gameplay HUDs and Home / Profile screens
+rebuilt against the mocks, plus every trap that cost a round of rework. Names in `code` are from those
+projects (SS.UI + Puzzle Base `_Framework`). This skill is meant to travel: §1.0 describes the popup
+structure in full, so a new project does not need any source project open to copy from. In another project,
 map each name to its local equivalent in Step 0 before building anything.
 
 **The one-line lesson:** measure, never eyeball. Every "looks right" that was not measured was
@@ -429,6 +429,67 @@ the root for a fade), never the Background bleed, so the background never shows 
 12. **Mocks are not symmetric by accident.** CardSort: the header sits 15 px left of board centre when
     there is an X button. Measure; don't "fix" the designer's offsets.
 
+### 1.4 Sibling variants and text on buttons (BusPixel Buy Booster packs, developer)
+
+Matching each mock to the pixel is not enough when the same layout comes in several variants
+(three packs, difficulty skins, themed cards). Two rules sit **above** the per-mock numbers:
+
+1. **Siblings agree with each other first.** Every element the variants share — the label, the
+   plus, the count, the amount, the price button — has the **same** position, pivot, alignment and
+   size on all of them. After matching each variant to its own mock, put the variants in one table
+   per element and compare them *with each other*. A constant offset on one variant only (BusPixel:
+   Special Rush's label, plus and "x3" all sat 9–10 px left of the other two packs' while its box,
+   button and card did not) is drift in the artist's file, not design: use the majority's place on
+   all of them and **report** the variant and the px you overrode. Only art that really differs
+   (each pack's own booster icon, its coin pile) keeps a per-variant position.
+2. **Anchor a label on the edge it is aligned to.** Left-aligned text gets pivot x = 0 and TMP
+   `Left`; right-aligned pivot x = 1 and `Right`; only centred text keeps pivot 0.5. A centred box
+   placed "where the ink was" lines up for one string only: "Special Mix", "Special Pick" and
+   "Special Rush" centred in the same box start at three different x. With the pivot on the edge,
+   one anchoredPosition gives one left edge for every string and every variant. Check by measuring
+   the ink's left (or right) edge on all siblings: equal to the pixel.
+3. **Text on a button is centred on the button and auto-sized — never placed by the mock's ink.**
+   A button is a bounded box and its text is data (a store price, a localised word):
+   - the label's rect is centred on the button's **face** (measure the face in the sprite: the
+     shadow lip makes the face centre sit above the sprite centre; BusPixel `Btn_OK` 328×142: face centre
+     x −0.5, the white ink's centre y +9.5), TMP `Center`, no wrapping;
+   - the rect is the face minus padding (BusPixel: 260 of the 300 px face), `enableAutoSizing` on with
+     `fontSizeMax` = the mock's size and a floor (`fontSizeMin` ~40 % of it), so the mock's own
+     string renders at the mock's size and anything longer shrinks instead of spilling;
+   - a mock whose text sits off-centre on the button (BusPixel: "$4.99" drawn 7 px right) is **not**
+     followed — a different string would look wrong; say so in the report.
+   **Test three strings** by render before calling it done, and keep the capture: the mock's own
+   (must equal the mock's size, ≤ 1 px), a short one ("$1") and the longest realistic one
+   ("Rp 1.499.000,00", a long localised word). For each: ink centre x = face centre (≤ 1 px), ink
+   inside the face with padding, one line. Each font has its own side bearings, so re-measure the
+   centre per font rather than reusing an offset.
+
+4. **Spacing Options are part of the style — read all four, keep them round and equal on siblings.**
+   For every label print TMP's Character / Word / Line / Paragraph spacing next to its size. Tuning
+   character spacing per string until the ink width equals the mock's gives noise, not design (BusPixel:
+   the three pack labels ended at −2.75 / −2.6 / −4.5 with sizes 68 / 68 / 67 — the developer set
+   **−2 at size 68 on all three**). So: one whole-number character spacing per text style, the same
+   on every sibling, chosen with the developer; a 1–2 % width difference left against one mock is
+   reported, not chased with a fractional spacing or a per-variant size. Word / Line / Paragraph
+   stay 0 unless the mock clearly shows otherwise. Values inherited from a template (BusPixel: amount −5,
+   price 0.5) are listed in the report so the developer can settle them too.
+
+5. **Text in a capsule beside an icon: the text box is the *usable rectangle* of the art, not its interior.**
+   A timer pill, a currency bar, a tag with a round end: the label lives in what is left beside the icon, and the
+   round cap at the far end reads as padding, not as room. Centring the ink on the geometric middle of the free
+   interior (what a measurement gives) looks pushed toward the cap. Do it the way the developer set BusPixel's Black Friday
+   timer (`Base_Timer` 307×104: clock face ending at x 98, pill interior ending at x 285, cap radius ≈ 31):
+   - draw the label's RectTransform as a rectangle on the art's own landmarks — **left edge on the icon's edge**
+     (x 98), **right edge where the straight part of the pill ends**, i.e. the inner end minus about half the cap's
+     radius (x 271 = 285 − 14) — so the box is something you can see and check in the Scene view;
+   - TMP `Center` (both axes), no wrap, **auto-size** with `fontSizeMax` = the design size: every string then centres
+     itself in that rectangle and shrinks before it touches either end;
+   - vertically the box is centred on the pill's lighter fill, not on its full interior (a darker bottom band belongs
+     to the rim).
+   Result there: the text sits 7 px nearer the icon than the geometric centre (gaps 9 px to the clock, 24 px to the
+   cap's end at mid-height with "20h32m") and reads centred. Check with the shortest and the longest string ("1m",
+   "59h05m"). Do not "correct" such a box back to equal mid-height gaps.
+
 ### 1.5 Fonts — the part that drifts most
 
 Text was the most frequent source of "close but wrong" in CardSort, and it hides well: a font 4% too
@@ -557,6 +618,63 @@ small or 3 px low looks fine alone and wrong next to the mock. Do every step.
     overlay is equal. Text case follows the mock exactly ("MAX", not "Max"); a trailing period too.
 
 ---
+
+### 1.6 Code-built UI and the developer's hand pass (BusPixel Profile, developer)
+
+When the screens come out of an Editor builder (BusPixel `BusUiBuilder.*.cs`, a menu that rebuilds the prefab from code), the
+developer finishes them by hand in the Prefab editor. That pass is the spec for the next screen. Read it, keep it,
+learn from it.
+
+**Read the hand pass by hierarchy path, never by `git diff`.** Each build writes new fileIDs, so a raw diff of a rebuilt
+prefab is thousands of lines and the hand edits drown in it. Run `tools/yamldiff.py <before> <after>` (next to this
+file). It keys every component by its node path, rewrites references as paths and prints only what changed. Two traps:
+- Compare against the **committed** builder output, not a fresh rebuild. A fresh build in BusPixel came out in a mid-show
+  state (root scale 0.8, `Content` 0.9, `CanvasGroup` alpha 0, controllers `m_Enabled: 0`; cause not found). Diffed
+  against that, every one of those lines looked like a hand edit.
+- Leave out `m_TextStyleHashCode` and other lines Unity rewrites on its own.
+
+**Never re-run a builder over a hand pass.** Before rebuilding, snapshot the prefabs and diff them against the last
+committed build. If the developer changed anything, either port those changes into the builder first, or stop using
+the builder for that prefab and say so. To change one value without a rebuild, set just that property through
+`SerializedObject` (`PrefabUtility.LoadPrefabContents` → set → `SaveAsPrefabAsset`) and diff again: only that field
+may change.
+
+What the developer corrected by hand in BusPixel's Edit Profile — apply these from the first build next time:
+
+| Hand edit | Rule |
+|---|---|
+| Red dots moved out of each tab into one `RedDotGroup` drawn after all the tabs | A badge on a corner of a button or tab (red dot, "New", count) lives in a sibling group drawn **above all of its siblings**, never as the button's child. As a child, the next tab (drawn later) covered the previous tab's dot, and the dot shrank with the press scale. |
+| Title back to the header plate's centre, box = plate width (616), was measured −12 / 566 | Text on a plate follows §1.4-3, like text on a button: centred on the plate, box as wide as the plate, auto-size. Never a per-string offset read off the mock's ink. |
+| Selection frame `Frame_Choose` 172×168, was its native 185×180 | A ring that frames an icon is sized to hug *that* icon (overlap measured on the mock), not to the ring sprite's native size. With the ring under the icon (below), the icon covers its inner edge exactly as the preview draws it. |
+| Name pill's tick / lock moved back to the corner (94, −49), like the avatar cell's | Sibling cell types keep one badge position (§1.4-1): the same corner offset on every cell kind. Fix an overlap with the next cell through layer order (badge above the neighbours), not by moving the badge inside. |
+| Name field: preview text "Player Name", text area 4.5 px lower and 7 px taller; text colour set explicitly | An input field ships with readable preview text in the prefab (empty fields can't be checked by eye), and its text area is centred on the bar's **face**, measured like a button's face, not on the sprite's bounds. Every label gets its fill colour written in the prefab, never left as the style default. |
+| (requested) Avatar icons all one size: Avatar_1 is 158 px, the others 164 | Art of one kind exported at different sizes is drawn at **one target width per place** (`size = sprite.rect.size × width / sprite.rect.width`), never native × scale. Otherwise the default item, the one shown selected first, looked smaller than the rest. |
+
+### 1.7 Resizing what is already laid out (BusPixel Profile and Shop, developer)
+
+"Make it a bit bigger" is never one number. Each of these was missed once and sent back:
+
+1. **List every place the size is set before changing any.** These are the prefab `sizeDelta`, the serialized widths that
+   code applies on show (an icon resized to an art width each time it is shown), a layout group's cell size together with
+   the controller field that writes it at runtime, and the tween that sets the scale on open. Grow them all by **one
+   factor**. If one is missed, its companions grow and it does not: the selection ring grew 12 % while the icon stayed the
+   same, and the icon's own border showed inside the ring.
+2. **A popup's show tween owns its target's scale.** It tweens to `Vector3.one` on every open, so a scale set there is
+   lost. Scale a child that holds every visual (`Content/Panel`), never the tween target.
+3. **Growing items in a grid keeps the outer margin.** The distance from the panel's edge to the first item's *visible
+   art* stays what it was; the extra size comes out of the spacing. Solve for it, don't eyeball it:
+   `margin = (viewport − padding − n·cell − (n−1)·spacing) / 2 + (cell − art) / 2`. Measure the old margin from the code
+   or a capture, keep it, and solve for `spacing`. Do the same for every tab or kind that uses the cell; an item whose art
+   is wider than the cell overflows into the spacing.
+4. **Check the companions in Play, not in the prefab.** After any resize, compare a capture with the one from before, same
+   crop and side by side. Check the ring or tick against its icon, the badge against its corner, the outer margins, and
+   every tab that reuses the cell. A size written at runtime is only visible in Play.
+
+**One look, one place.** When a VFX or decoration must look the same on two screens built from one base prefab (a Shop page
+inside Home and the same Shop as a popup), put it **in the base prefab**. As an added object or an override in one
+wrapper, the other screen keeps the old one and the two drift apart. When copying a configured instance between prefabs,
+copy values one by one. `EditorUtility.CopySerialized` also copies object references (a `UIParticle`'s `m_Particles`)
+that point into the other prefab: revert those overrides afterwards and check that the diff has no stray references.
 
 ## Step 2 — Multi-screen: make it hold on every ratio
 
@@ -891,6 +1009,10 @@ open while a long sound / haptic loop is playing, close into Restart/Home).
 - [ ] Root scale 1; tween on `Content`; sprites native size; 9-slices have borders; import sharp
 - [ ] Every edge/baseline ≤ 1 px vs the mock (exceptions named); overlay blend shows no double edges
 - [ ] Every design font present (file + TMP asset + glyphs); missing ones reported, not substituted
+- [ ] Variants of one layout compared with each other: shared elements at the same place, edge-aligned labels pivoted on that edge (§1.4)
+- [ ] Spacing Options (character / word / line / paragraph) read for every label: whole numbers, equal on sibling variants (§1.4)
+- [ ] Label in a capsule beside an icon: its box runs from the icon's edge to the start of the round cap, Center + auto-size (§1.4)
+- [ ] Button text centred on the button face, auto-sized (max = mock size), rendered with the mock's, a short and a long string (§1.4)
 - [ ] Fonts: right weight, auto-size off while matched, Midline/measured offset, presets not shared default; new presets overlay-verified
 - [ ] Canvas is Expand 1080×1920 at runtime (checked what code does to the scaler)
 - [ ] Checked 9:16, 9:19.5, 9:20, 9:21+, 3:4, 4:5, 720×1280: nothing clipped, X reachable
@@ -931,6 +1053,11 @@ open while a long sound / haptic loop is playing, close into Restart/Home).
 | Same font, presets with different stroke widths | per-preset measurement noise; one width per family | 1.5 |
 | Three navy presets on one font / presets named by screen | preset made per use, not per colour; no reuse scan first | 1.5 |
 | Presets in `Resources/Fonts & Materials/` the developer did not expect | put there "for TMP" though only the `<material>` tag needs it | 1.5 |
+| Same label starts at a different x on each variant | centred box placed by one mock's ink; pivot belongs on the aligned edge | 1.4 |
+| One variant's plus / count / label a constant few px off its siblings | artist drift copied from that variant's mock | 1.4 |
+| Sibling labels with spacings like −2.75 / −2.6 / −4.5 | spacing fitted per string to the mock's ink width | 1.4 |
+| Timer / bar text looks pushed toward the round end though its gaps measure equal | centred on the capsule's whole interior; the cap is padding, the box ends before it | 1.4 |
+| Price off-centre or spilling out of its button with another currency | label placed by the mock's ink, fixed size, no auto-size | 1.4 |
 | Nodes named `Box`, `Caption`, `Count` — nobody knows what they are | no kind prefix; see the naming table | 1.0 |
 | UI "flies away" in Scene view | huge local z after reparent | 1.1 |
 | Overlay has no hole / mask ignored | `maskable = false` on copied Images | 1.1 |
@@ -963,3 +1090,10 @@ open while a long sound / haptic loop is playing, close into Restart/Home).
 | Phone keeps buzzing under a popup / after leaving | haptic loop not held; no stop on destroy | 0.1-D |
 | Only the first coin is heard | sound after a once-per-sequence early return | 4 |
 | Win waits seconds for coins | slow particle attractor; no timeout | 4 |
+| Developer's prefab fixes gone after "Build …" | builder re-run over a hand pass; diff by path first (`tools/yamldiff.py`) | 1.6 |
+| Red dot of one tab half hidden by the next tab | badge parented to its tab; the later sibling draws over it | 1.6 |
+| Default item looks smaller than the others | icons drawn native × scale; exports of one kind differ in size | 1.6 |
+| Selection ring no longer hugs the icon after a resize | the icon's size is set at runtime (art width field), only the ring was scaled | 1.7 |
+| Grid items touch the panel edge after growing them | the spacing was kept instead of the outer margin | 1.7 |
+| Popup scale set in the prefab is ignored | the show tween resets its target to scale 1; scale a child | 1.7 |
+| Same pack looks different on two screens | the decoration was added in one wrapper, not in the shared base prefab | 1.7 |
