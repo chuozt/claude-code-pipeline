@@ -16,9 +16,10 @@ standalone commands but are not tracked steps of this sequence.
 
 | Command | Purpose |
 |---|---|
-| `/map-systems` | Decompose a game concept into individual systems, map dependencies, prioritize design order, and create the… |
-| `/design-system` | Guided, section-by-section GDD authoring for every undesigned system in the index, back-to-back in one run (or a single named system). `auto` = no questions, see `docs/auto-mode.md` |
-| `/create-architecture` | Guided, section-by-section authoring of the master architecture document for the game |
+| `/create-architecture` | One skill, three stages. **No argument = auto**: detects the stage and runs the rest without questions (`docs/auto-mode.md`); `interactive` = the guided walkthrough from the detected stage |
+| ↳ `map` | Decompose a game concept (or the designer's workbook tabs) into individual systems, map dependencies, prioritize design order, and create the systems index |
+| ↳ `design [all \| <system> \| next \| retrofit <path>]` | Guided, section-by-section GDD authoring for every undesigned system in the index, back-to-back in one run (or a single named system). Add `auto` for no questions |
+| ↳ `arch [full \| layers \| data-flow \| api-boundaries \| adr-audit]` | Guided, section-by-section authoring of the master architecture document for the game |
 
 ### Phase 1B — define difficulty *(game designer track)*
 

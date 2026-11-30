@@ -9,14 +9,14 @@ allowed-tools: Read, Glob, Grep, Write, Edit
 # Quick Design
 
 This is the **lightweight design path** for changes that don't need a full GDD.
-Full GDD authoring via `/design-system` is the heavyweight path. Use this skill
+Full GDD authoring via `/create-architecture design` is the heavyweight path. Use this skill
 for work under approximately 4 hours of implementation — tuning adjustments,
 minor behavioral tweaks, small additions to existing systems, or standalone
 features too small to warrant a full document.
 
 **Output:** `design/quick-specs/[name]-[date].md`
 
-**When to run:** Anytime a change is too small for `/design-system` but too
+**When to run:** Anytime a change is too small for `/create-architecture design` but too
 meaningful to implement without a written rationale.
 
 ---
@@ -41,7 +41,7 @@ First, read the argument and determine which category this change falls into:
 If the change does NOT fit these categories — it introduces a new system with
 significant cross-system dependencies, requires more than one week of
 implementation, or fundamentally alters an existing system's core rules — stop
-and redirect to `/design-system` instead.
+and redirect to `/create-architecture design` instead.
 
 Present the classification to the user and confirm it is correct before
 proceeding. If there is no argument, ask the user to describe the change.
@@ -263,7 +263,7 @@ Redirect to the full pipeline if any of the following are true:
 - Implementation is likely to exceed one week of work
 
 In those cases: "This change has grown beyond quick-spec scope. I recommend
-using `/design-system` to author a full GDD for this."
+using `/create-architecture design` to author a full GDD for this."
 
 ---
 
@@ -271,4 +271,4 @@ using `/design-system` to author a full GDD for this."
 
 - Reference this spec from the implementation work item so the requirement is traceable
 - Implement it through the normal workflow (`.claude/workflow.md`: blueprint → approval → code → verification)
-- If the change is larger than expected, run `/design-system [system-name]` to author a full GDD instead
+- If the change is larger than expected, run `/create-architecture design [system-name]` to author a full GDD instead

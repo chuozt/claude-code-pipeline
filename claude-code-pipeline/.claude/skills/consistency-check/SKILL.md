@@ -13,14 +13,14 @@ entity registry (`design/registry/entities.yaml`). Uses a grep-first approach:
 reads the registry once, then targets only the GDD sections that mention
 registered names — no full document reads unless a conflict needs investigation.
 
-**This skill is the write-time safety net.** It catches what `/design-system`'s
+**This skill is the write-time safety net.** It catches what `/create-architecture design`'s
 per-section checks may have missed and what `/review-all-gdds`'s holistic review
 catches too late.
 
 **When to run:**
 - After writing each new GDD (before moving to the next system)
 - Before `/review-all-gdds` (so that skill starts with a clean baseline)
-- Before `/create-architecture` (inconsistencies poison downstream ADRs)
+- Before `/create-architecture arch` (inconsistencies poison downstream ADRs)
 - On demand: `/consistency-check entity:[name]` to check one entity specifically
 
 **Output:** Conflict report + optional registry corrections
@@ -42,7 +42,7 @@ Read path="design/registry/entities.yaml"
 ```
 
 If the file does not exist or has no entries:
-> "Entity registry is empty. Run `/design-system` to write GDDs — the registry
+> "Entity registry is empty. Run `/create-architecture design` to write GDDs — the registry
 > is populated automatically after each GDD is completed. Nothing to check yet."
 
 Stop and exit.
@@ -267,7 +267,7 @@ skip this step silently — do not create the file from this skill.
 ## Next Steps
 
 - **If PASS**: Run `/review-all-gdds` for holistic design-theory review, or
-  `/create-architecture` if all MVP GDDs are complete.
+  `/create-architecture arch` if all MVP GDDs are complete.
 - **If CONFLICTS FOUND**: Fix the flagged GDDs, then re-run
   `/consistency-check` to confirm resolution.
 - **If STALE REGISTRY**: Update the registry (Phase 6), then re-run to verify.

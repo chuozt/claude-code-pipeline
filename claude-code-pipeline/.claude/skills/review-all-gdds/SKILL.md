@@ -24,7 +24,7 @@ completeness. This skill reviews the *relationships* between all GDDs.
 **When to run:**
 - After all MVP-tier GDDs are individually approved
 - After any GDD is significantly revised mid-production
-- Before `/create-architecture` begins (architecture built on inconsistent GDDs
+- Before `/create-architecture arch` begins (architecture built on inconsistent GDDs
   inherits those inconsistencies)
 
 **Argument modes:**
@@ -580,16 +580,16 @@ After all file writes are complete, use `AskUserQuestion` for a closing widget.
 Before building options, check project state:
 - Are there any Warning-level items that are simple edits (flagged with "30-second edit", "brief addition", or similar)? → offer inline quick-fix option
 - Are any GDDs in the "Flagged for Revision" table? → offer /design-review option for each
-- Read dev-map-systems.md for the next system with Status: Not Started → offer /design-system option
-- Is the verdict PASS or CONCERNS? → offer /create-architecture
+- Read dev-map-systems.md for the next system with Status: Not Started → offer /create-architecture design option
+- Is the verdict PASS or CONCERNS? → offer /create-architecture arch
 
 Build the option list dynamically — only include options that apply:
 
 **Option pool:**
 - `[_] Apply quick fix: [W-XX description] in [gdd-name].md — [effort estimate]` (one option per simple-edit warning; only for Warning-level, not Blocking)
 - `[_] Run /design-review [flagged-gdd-path] — address flagged warnings` (one per flagged GDD, if any)
-- `[_] Run /design-system [next-system] — next in design order` (always include, name the actual system)
-- `[_] Run /create-architecture — begin architecture (verdict is PASS/CONCERNS)` (include if verdict is not FAIL)
+- `[_] Run /create-architecture design [next-system] — next in design order` (always include, name the actual system)
+- `[_] Run /create-architecture arch — begin architecture (verdict is PASS/CONCERNS)` (include if verdict is not FAIL)
 - `[_] Stop here`
 
 Assign letters A, B, C… only to included options. Mark the most pipeline-advancing option as `(recommended)`.

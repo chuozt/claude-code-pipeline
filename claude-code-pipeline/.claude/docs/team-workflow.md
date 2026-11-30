@@ -15,7 +15,7 @@ The developer and the designer never hand work over in chat. They hand it over a
 | Folder / file | Written by | Read by | The other side may… |
 |---|---|---|---|
 | `design/gdd/gd-game-concept.md`, source `.xlsx` workbooks | Designer | Both | comment, never edit |
-| `design/dev-system/dev-<system>.md` (GDDs) — or `design/dev-system/<Tab folder>/dev-<system>.md` when organised by the designer's tabs (`/map-systems` Phase 0) | Developer, alone, with `/design-system` — design values quoted from the designer's docs | Both | fixes `[PLACEHOLDER]`s via Open Questions |
+| `design/dev-system/dev-<system>.md` (GDDs) — or `design/dev-system/<Tab folder>/dev-<system>.md` when organised by the designer's tabs (`/create-architecture map`) | Developer, alone, with `/create-architecture design` — design values quoted from the designer's docs | Both | fixes `[PLACEHOLDER]`s via Open Questions |
 | `design/gdd/gd-*.md` (flow map, difficulty model, mix matrices, level definition, level intent) | Designer, through the `gd-*` skills | Developer, the simulation, the generator | read only |
 | `design/levels/level-curves.md` | Designed row: `/gd-level-intent` · Measured row: `/gd-level-audit` | Both | only their own rows |
 | `design/dev-system/`, ADRs, code under `Assets/` | Developer | Designer only through the developer | never touch |
@@ -82,9 +82,9 @@ Phase 4      after soft launch: calibrate, back to phase 3
 
 | 1A — Developer | 1B — Designer (in `/gd-mode`) |
 |---|---|
-| `/map-systems` → `dev-map-systems.md` | `/gd-map-flow` → `gd-flow-map.md` (**first**, the vocabulary for the rest) |
-| `/design-system` → one GDD per system, **developer only**. Rules, numbers and ranges are quoted from the designer's docs (1B files, `.xlsx`) and confirmed by the developer; anything the docs do not settle is a working value marked `[PLACEHOLDER]` (or `UNDEFINED`) with an Open Question for the designer. No taste questions, no agents unless asked | `/gd-core-difficulty` → `gd-difficulty-model.md` |
-| `/create-architecture` → Model/View split, ADR list | `/gd-mechanic-difficulty` × each mechanic |
+| `/create-architecture map` → `dev-map-systems.md` | `/gd-map-flow` → `gd-flow-map.md` (**first**, the vocabulary for the rest) |
+| `/create-architecture design` → one GDD per system, **developer only**. Rules, numbers and ranges are quoted from the designer's docs (1B files, `.xlsx`) and confirmed by the developer; anything the docs do not settle is a working value marked `[PLACEHOLDER]` (or `UNDEFINED`) with an Open Question for the designer. No taste questions, no agents unless asked | `/gd-core-difficulty` → `gd-difficulty-model.md` |
+| `/create-architecture arch` → Model/View split, ADR list | `/gd-mechanic-difficulty` × each mechanic |
 | `/architecture-decision` × each required ADR | `/gd-mechanic-object-mix` + `/gd-mechanic-mix` (both, before the next step) |
 | | `/gd-level-definition` → tier profiles |
 
@@ -92,9 +92,10 @@ The designer is not in the 1A session. They clear the GDDs' Open Questions async
 confirm or replace each `[PLACEHOLDER]` in the GDD and its config field — ideally once 1B has
 produced the difficulty files, since those settle most of the numbers.
 
-**Auto mode (optional, developer).** `/map-systems auto`, `/design-system auto` and
-`/create-architecture auto` (`docs/auto-mode.md`) run without questions, drafting from the
-designer's workbook. They mark what the source does not say `UNDEFINED`, what is ambiguous
+**Auto mode (developer).** The first three rows of 1A are stages of one skill. A bare
+`/create-architecture` is auto: it detects the stage and runs the rest without questions; a
+named stage is interactive unless `auto` is added, and `/create-architecture interactive` is the
+guided walkthrough (`docs/auto-mode.md`). Auto runs draft from the designer's workbook. They mark what the source does not say `UNDEFINED`, what is ambiguous
 `UNCLEAR`, and what they derived `[INFERRED]`, cite a source for every value, and collect every
 open point into one `dev-open-questions-<date>.md`. It saves waiting, not review: budget the
 review of that list and a sample of documents, and treat the architecture as a **proposal** that

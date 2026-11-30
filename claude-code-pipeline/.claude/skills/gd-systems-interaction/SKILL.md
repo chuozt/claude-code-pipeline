@@ -5,7 +5,7 @@ description: "Map how the game's systems affect each other — mechanics, booste
 
 > **Kit note.** Imported from *claude-game-design-suite* (MIT).
 > Cross-references to "Skill N" point at that suite, not this kit — the local equivalents are
-> `map-systems`, `gd-mechanic-mix`, `gd-level-audit`, `gd-calibrate`, `playtest-report`.
+> `create-architecture` (its `map` stage), `gd-mechanic-mix`, `gd-level-audit`, `gd-calibrate`, `playtest-report`.
 > Competitive / multiplayer sections do not apply to a solo mobile puzzle. Numbers come from
 > the bot (`gd-level-audit`), never from intuition (`anti-patterns.md` §8), and the designer
 > decides balance (`CLAUDE.md` §10) — this skill proposes, it does not decide.

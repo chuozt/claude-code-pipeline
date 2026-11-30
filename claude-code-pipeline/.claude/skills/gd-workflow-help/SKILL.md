@@ -53,7 +53,9 @@ ls design/dev-system/dev-*.md design/dev-system/*/dev-*.md 2>/dev/null   # per-s
 
 ## Phase 1A — From idea to architecture *(developer track)*
 
-> `auto` exists on `/map-systems`, `/design-system` and `/create-architecture`: no questions,
+> The three rows below are stages of **one skill**. A bare `/create-architecture` is **auto**: it
+> detects the stage and runs the rest with no questions; a named stage is interactive unless
+> `auto` is added; `/create-architecture interactive` is the guided walkthrough. Auto output is
 > drafted from the designer's workbook, unreviewed (`.claude/docs/auto-mode.md`). In auto mode a
 > command is ✅ when its output exists, but say "auto-drafted, not reviewed" next to it, and the
 > architecture's sign-off stays `PENDING` until the developer gives it.
@@ -64,9 +66,9 @@ just not part of this pipeline's tracked sequence).
 
 | Command | What it does | Produces |
 |---|---|---|
-| `/map-systems` | Splits the concept (or, with the designer's workbook, the chosen **tabs** — main systems only, no inferred hidden systems) into systems, maps dependencies, sets design order | `design/dev-system/dev-map-systems.md` |
-| `/design-system` | Writes every undesigned in-scope system's GDD, section by section, back-to-back in one run (in tab mode: into one folder per designer tab, main systems only). `/design-system <name>` targets just one. **Developer only**: design values are taken from the designer's docs, anything missing is marked `[PLACEHOLDER]` and listed as an Open Question for the designer | `design/dev-system/dev-<system>.md` per system |
-| `/create-architecture` | Turns the GDDs into a technical blueprint + the required ADR list | `design/dev-system/dev-architecture.md` |
+| `/create-architecture map` | Splits the concept (or, with the designer's workbook, the chosen **tabs** — main systems only, no inferred hidden systems) into systems, maps dependencies, sets design order | `design/dev-system/dev-map-systems.md` |
+| `/create-architecture design` | Writes every undesigned in-scope system's GDD, section by section, back-to-back in one run (in tab mode: into one folder per designer tab, main systems only). `/create-architecture design <name>` targets just one. **Developer only**: design values are taken from the designer's docs, anything missing is marked `[PLACEHOLDER]` and listed as an Open Question for the designer | `design/dev-system/dev-<system>.md` per system |
+| `/create-architecture arch` | Turns the GDDs into a technical blueprint + the required ADR list | `design/dev-system/dev-architecture.md` |
 
 ---
 

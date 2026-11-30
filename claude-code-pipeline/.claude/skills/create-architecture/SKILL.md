@@ -2,412 +2,198 @@
 name: create-architecture
 model: claude-opus-5-5
 effort: medium
-description: "Guided, section-by-section authoring of the master architecture document for the game. Reads all GDDs, the systems index, existing ADRs, and the engine reference library to produce a complete architecture blueprint before any code is written. Engine-version-aware: flags knowledge gaps and validates decisions against the pinned engine version."
-argument-hint: "[focus-area: full | layers | data-flow | api-boundaries | adr-audit | auto]"
+description: "One pipeline from the game concept (or the designer's workbook) to the architecture, in three stages. map: break the game concept into its individual systems, map the dependencies between them, set the design order, and write the systems index that the GDDs follow. design: guided, section-by-section GDD authoring for every undesigned system in the systems index, back-to-back (or a single system, or a retrofit of an existing GDD). arch: the master architecture document — reads all GDDs, the systems index, existing ADRs and the engine reference, engine-version-aware, ends with the required ADR list. With no argument it detects the stage and runs the rest without questions (auto mode). Use when typing /create-architecture or saying 'what systems does this game need', 'break the concept down', 'systems list', 'write the system GDDs', 'design the next system', 'fill the gaps in this GDD', 'write the architecture', 'architecture blueprint'."
+argument-hint: "[interactive | map [tabs=\"Tab A, Tab B\"] | design [all | <system> | next | retrofit <path>] | arch [full | layers | data-flow | api-boundaries | adr-audit]] [auto [chain]] — no argument = auto chain from the detected stage"
 user-invocable: true
-allowed-tools: Read, Glob, Grep, Write, Bash, AskUserQuestion, Task
-agent: technical-director
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash, AskUserQuestion, TodoWrite, Task
 ---
 
 > **Coding rule — mandatory.** Every line of C# this skill writes, reviews, or proposes must follow `.claude/coding_convention.md` (Allman braces, §9 script layout, field order and naming, `GameDebug` instead of `Debug.Log`, no `{ get; private set; }`). Where any sample or advice below disagrees with that file, the convention wins.
 
-# Create Architecture
+# Create Architecture — map → design → arch
 
-This skill produces `design/dev-system/dev-architecture.md` — the master architecture
-document that translates all approved GDDs into a concrete technical blueprint.
-It sits between design and implementation, and must exist before sprint planning begins.
+One skill, three stages, each with its own file. Read **only** the stage file you are running.
 
-**Distinct from `/architecture-decision`**: ADRs record individual point decisions.
-This skill creates the whole-system blueprint that gives ADRs their context.
+| Stage | Does | Writes | Steps |
+|---|---|---|---|
+| `map` | splits the concept / the designer's workbook tabs into systems, dependencies, priorities, design order | `design/dev-system/dev-map-systems.md` (the systems index) | `stages/map.md` |
+| `design` | writes each system's GDD, section by section, for the whole queue of undesigned systems | `design/dev-system/[<Tab folder>/]dev-<system>.md` | `stages/design.md` (+ `reference/design-sections.md`, interactive only) |
+| `arch` | turns the GDDs into the technical blueprint and the required ADR list | `design/dev-system/dev-architecture.md` | `stages/architecture.md` |
 
-**Argument modes:**
-- **No argument / `full`**: Full guided walkthrough — all sections, start to finish
-- **`layers`**: Focus on the system layer diagram only
-- **`data-flow`**: Focus on data flow between modules only
-- **`api-boundaries`**: Focus on API boundary definitions only
-- **`adr-audit`**: Audit existing ADRs for engine compatibility gaps only
-- **`auto`**: `/create-architecture auto` — all phases without questions, as a **proposal**.
-  **Read `.claude/docs/auto-mode.md` first.** Specifics:
-  - Phases 0–6 run without prompts. Every layer, ownership, data-flow and API-boundary decision
-    is written marked `PROPOSED (auto)` with the GDD requirements (`TR-…`) that justify it; where
-    two reasonable designs exist, write both as an open question and propose one, never present
-    one as the only option. Nothing is "decided".
-  - Phase 7 writes the document with the Status banner of `auto-mode.md` §4.
-  - **Phase 7b is not a sign-off.** Run the self-review, record its verdict as *advisory*, and
-    write `Technical Sign-Off: PENDING — auto-proposed, requires developer sign-off`. Do not ask
-    the user and do not mark APPROVED.
-  - Out-of-scope tabs go to Open Questions as "not covered" (Phase 0b).
-  - Do not write ADR bodies or the control manifest. List the required ADRs (Phase 6) and stop
-    with the final report.
+Distinct from `/architecture-decision`: an ADR records one decision; the `arch` stage writes the
+whole-system blueprint that gives ADRs their context. The architecture must exist before sprint
+planning.
 
 ---
 
-## Phase 0: Load All Context
-
-Before anything else, load the full project context in this order:
-
-### 0a. Engine Context (Critical)
-
-Read the engine reference library completely:
-
-1. `docs/engine-reference/[engine]/VERSION.md`
-   → Extract: engine name, version, LLM cutoff, post-cutoff risk levels
-2. `docs/engine-reference/[engine]/breaking-changes.md`
-   → Extract: all HIGH and MEDIUM risk changes
-3. `docs/engine-reference/[engine]/deprecated-apis.md`
-   → Extract: APIs to avoid
-4. `docs/engine-reference/[engine]/current-best-practices.md`
-   → Extract: post-cutoff best practices that differ from training data
-5. All files in `docs/engine-reference/[engine]/modules/`
-   → Extract: current API patterns per domain
-
-If no engine is configured, stop and prompt:
-> "The stack is not filled in yet. Fill `CLAUDE.md` §1 and `project_setup.md` §1 first
-> (`/project-overview` drafts them). Architecture cannot be written without the exact Unity
-> version and stack."
-
-### 0b. Design Context + Technical Requirements Extraction
-
-Read all approved design documents and extract technical requirements from each:
-
-1. `design/gdd/gd-game-concept.md` — game pillars, genre, core loop
-2. `design/dev-system/dev-map-systems.md` — all systems, dependencies, priority tiers
-3. `.claude/docs/technical-preferences.md` — naming conventions, performance budgets,
-   allowed libraries, forbidden patterns
-4. **Every GDD under `design/dev-system/`** (flat files or tab folders, skipping `reviews/` and `adr/`) — for each, extract technical requirements:
-   - Data structures implied by the game rules
-   - Performance constraints stated or implied
-   - Engine capabilities the system requires
-   - Cross-system communication patterns (what talks to what, how)
-   - State that must persist (save/load implications)
-   - Threading or timing requirements
-
-**Tab mode** (`Organisation: by designer tab` in the index header): the **Out of scope tabs**
-listed there are not designed and have no GDD. Do not invent requirements for them. Record each
-under the architecture's Open Questions as *"not covered: [tab] — owner: developer + game
-designer"*, so the architecture's coverage is never mistaken for the whole game's.
-
-Build a **Technical Requirements Baseline** — a flat list of all extracted
-requirements across all GDDs, numbered `TR-[gdd-slug]-[NNN]`. This is the
-complete set of what the architecture must cover. Present it as:
-
-```
-## Technical Requirements Baseline
-Extracted from [N] GDDs | [X] total requirements
-
-| Req ID | GDD | System | Requirement | Domain |
-|--------|-----|--------|-------------|--------|
-| TR-combat-001 | combat.md | Combat | Hitbox detection per-frame | Physics |
-| TR-combat-002 | combat.md | Combat | Combo state machine | Core |
-| TR-inventory-001 | inventory.md | Inventory | Item persistence | Save/Load |
-```
-
-This baseline feeds into every subsequent phase. No GDD requirement should be
-left without an architectural decision to support it by the end of this session.
-
-### 0c. Existing Architecture Decisions
-
-Read all files in `design/dev-system/` to understand what has already been decided.
-List any ADRs found and their domains.
-
-### 0d. Generate Knowledge Gap Inventory
-
-Before proceeding, display a structured summary:
-
-```
-## Engine Knowledge Gap Inventory
-Engine: [name + version]
-LLM Training Covers: up to approximately [version]
-Post-Cutoff Versions: [list]
-
-### HIGH RISK Domains (must verify against engine reference before deciding)
-- [Domain]: [Key changes]
-
-### MEDIUM RISK Domains (verify key APIs)
-- [Domain]: [Key changes]
-
-### LOW RISK Domains (in training data, likely reliable)
-- [Domain]: [no significant post-cutoff changes]
-
-### Systems from GDD that touch HIGH/MEDIUM risk domains:
-- [GDD system name] → [domain] → [risk level]
-```
-
-Ask: "This inventory identifies [N] systems in HIGH RISK engine domains. Shall I
-continue building the architecture with these warnings flagged throughout?"
-
----
-
-## Phase 1: System Layer Mapping
-
-Map every system from `dev-map-systems.md` into an architecture layer. The standard
-game architecture layers are:
-
-```
-┌─────────────────────────────────────────────┐
-│  PRESENTATION LAYER                         │  ← UI, HUD, menus, VFX, audio
-├─────────────────────────────────────────────┤
-│  FEATURE LAYER                              │  ← gameplay systems, AI, quests
-├─────────────────────────────────────────────┤
-│  CORE LAYER                                 │  ← physics, input, combat, movement
-├─────────────────────────────────────────────┤
-│  FOUNDATION LAYER                           │  ← engine integration, save/load,
-│                                             │    scene management, event bus
-├─────────────────────────────────────────────┤
-│  PLATFORM LAYER                             │  ← OS, hardware, engine API surface
-└─────────────────────────────────────────────┘
-```
-
-For each GDD system, ask:
-- Which layer does it belong to?
-- What are its module boundaries?
-- What does it own exclusively? (data, state, behaviour)
-
-Present the proposed layer assignment and ask for approval before proceeding to
-the next section. Write the approved layer map immediately to the skeleton file.
-
-**Engine awareness check**: For each system assigned to the Core and Foundation
-layers, flag if it touches a HIGH or MEDIUM risk engine domain. Show the relevant
-engine reference excerpt inline.
-
----
-
-## Phase 2: Module Ownership Map
-
-For each module defined in Phase 1, define ownership:
-
-- **Owns**: what data and state this module is solely responsible for
-- **Exposes**: what other modules may read or call
-- **Consumes**: what it reads from other modules
-- **Engine APIs used**: which specific engine classes/nodes/signals this module
-  calls directly (with version and risk level noted)
-
-Format as a table per layer, then as an ASCII dependency diagram.
-
-**Engine awareness check**: For every engine API listed, verify against the
-relevant module reference doc. If an API is post-cutoff, flag it:
-
-```
-⚠️  [ClassName.method()] — Unity <version> (post-cutoff, HIGH risk)
-    Verified against: the matching `.claude/kb/` document, or an `mcp__unity-api__*` lookup
-    Behaviour confirmed: [yes / NEEDS VERIFICATION]
-```
-
-Get user approval on the ownership map before writing.
-
----
-
-## Phase 3: Data Flow
-
-Define how data moves between modules during key game scenarios. Cover at minimum:
-
-1. **Frame update path**: Input → Core systems → State → Rendering
-2. **Event/signal path**: How systems communicate without tight coupling
-3. **Save/load path**: What state is serialised, which module owns serialisation
-4. **Initialisation order**: Which modules must boot before others
-
-Use ASCII sequence diagrams where helpful. For each data flow:
-- Name the data being transferred
-- Identify the producer and consumer
-- State whether this is synchronous call, signal/event, or shared state
-- Flag any data flows that cross thread boundaries
-
-Get user approval per scenario before writing.
-
----
-
-## Phase 4: API Boundaries
-
-Define the public contracts between modules. For each boundary:
-
-- What is the interface a module exposes to the rest of the system?
-- What are the entry points (functions/signals/properties)?
-- What invariants must callers respect?
-- What must the module guarantee to callers?
-
-Write in pseudocode or the project's actual language (from technical preferences).
-These become the contracts programmers implement against.
-
-**Engine awareness check**: If any interface uses engine-specific types (e.g.
-`MonoBehaviour`, `ScriptableObject`, `Awaitable` in Unity), flag the version and verify the type
-exists and has not changed signature in the target engine version.
-
----
-
-## Phase 5: ADR Audit + Traceability Check
-
-Review all existing ADRs from Phase 0c against both the architecture built in
-Phases 1-4 AND the Technical Requirements Baseline from Phase 0b.
-
-### ADR Quality Check
-
-For each ADR:
-- [ ] Does it have an Engine Compatibility section?
-- [ ] Is the engine version recorded?
-- [ ] Are post-cutoff APIs flagged?
-- [ ] Does it have a "GDD Requirements Addressed" section?
-- [ ] Does it conflict with the layer/ownership decisions made in this session?
-- [ ] Is it still valid for the pinned engine version?
-
-| ADR | Engine Compat | Version | GDD Linkage | Conflicts | Valid |
-|-----|--------------|---------|-------------|-----------|-------|
-| ADR-0001: [title] | ✅/❌ | ✅/❌ | ✅/❌ | None/[conflict] | ✅/⚠️ |
-
-### Traceability Coverage Check
-
-Map every requirement from the Technical Requirements Baseline to existing ADRs.
-For each requirement, check if any ADR's "GDD Requirements Addressed" section
-or decision text covers it:
-
-| Req ID | Requirement | ADR Coverage | Status |
-|--------|-------------|--------------|--------|
-| TR-combat-001 | Hitbox detection per-frame | ADR-0003 | ✅ |
-| TR-combat-002 | Combo state machine | — | ❌ GAP |
-
-Count: X covered, Y gaps. For each gap, it becomes a **Required New ADR**.
-
-### Required New ADRs
-
-List all decisions made during this architecture session (Phases 1-4) that do
-not yet have a corresponding ADR, PLUS all uncovered Technical Requirements.
-Group by layer — Foundation first:
-
-**Foundation Layer (must create before any coding):**
-- `/architecture-decision [title]` → covers: TR-[id], TR-[id]
-
-**Core Layer:**
-- `/architecture-decision [title]` → covers: TR-[id]
-
----
-
-## Phase 6: Missing ADR List
-
-Based on the full architecture, produce a complete list of ADRs that should exist
-but don't yet. Group by priority:
-
-**Must have before coding starts (Foundation & Core decisions):**
-- [e.g. "Scene management and scene loading strategy"]
-- [e.g. "Event bus vs direct signal architecture"]
-
-**Should have before the relevant system is built:**
-- [e.g. "Inventory serialisation format"]
-
-**Can defer to implementation:**
-- [e.g. "Specific shader technique for water"]
-
----
-
-## Phase 7: Write the Master Architecture Document
-
-Once all sections are approved, write the complete document to
-`design/dev-system/dev-architecture.md`.
-
-Ask: "May I write the master architecture document to `design/dev-system/dev-architecture.md`?"
-
-The document structure:
-
-```markdown
-# [Game Name] — Master Architecture
-
-## Document Status
-- Version: [N]
-- Last Updated: [date]
-- Engine: [name + version]
-- GDDs Covered: [list]
-- ADRs Referenced: [list]
-
-## Engine Knowledge Gap Summary
-[Condensed from Phase 0d inventory — HIGH/MEDIUM risk domains and their implications]
-
-## System Layer Map
-[From Phase 1]
-
-## Module Ownership
-[From Phase 2]
-
-## Data Flow
-[From Phase 3]
-
-## API Boundaries
-[From Phase 4]
-
-## ADR Audit
-[From Phase 5]
-
-## Required ADRs
-[From Phase 6]
-
-## Architecture Principles
-[3-5 key principles that govern all technical decisions for this project,
-derived from the game concept, GDDs, and technical preferences]
-
-## Open Questions
-[Decisions deferred — must be resolved before the relevant layer is built]
-```
-
----
-
-## Phase 7b: Technical Sign-Off
-
-After writing the master architecture document, perform an explicit sign-off before handoff.
-
-**Step 1 — Self-review** (this skill runs as technical-director). Check the completed
-document against:
-1. Every technical requirement from the baseline is covered by an architectural decision.
-2. Every HIGH risk engine domain is explicitly addressed or flagged as an open question.
-3. API boundaries are clean, minimal, and implementable.
-4. Foundation-layer ADR gaps are resolved before implementation begins.
-
-Verdict: APPROVE, CONCERNS [list], or REJECT [blockers that must be resolved before coding starts].
-
-**Step 2 — Present the assessment to the user:**
-
-Use `AskUserQuestion` — "The architecture has been reviewed. How would you like to proceed?"
-Options: `Accept — proceed to handoff` / `Revise flagged items first` / `Discuss specific concerns`
-
-**Step 3 — Record sign-off in the architecture document:**
-
-Update the Document Status section:
-```
-- Technical Sign-Off: [date] — APPROVED / APPROVED WITH CONDITIONS
-```
-
-Ask: "May I update the Document Status section in `design/dev-system/dev-architecture.md` with the sign-off?"
-
----
-
-## Phase 8: Handoff
-
-After writing the document, provide a clear handoff:
-
-1. **Run these ADRs next** (from Phase 6, prioritised): list the top 3
-2. **Gate check**: "The master architecture document is complete. Once all required ADRs
-   are written, run `/architecture-review` to confirm nothing is left uncovered.""
-3. **Update session state**: Write a summary to `docs/_session/active.md`
-
----
-
-## Collaborative Protocol
-
-This skill follows the collaborative design principle at every phase:
-
-1. **Load context silently** — do not narrate file reads
-2. **Present findings** — show the knowledge gap inventory and layer proposals
-3. **Ask before deciding** — present options for each architectural choice
-4. **Get approval before writing** — each phase section is written only after
-   user approves the content
-5. **Incremental writing** — write each approved section immediately; do not
-   accumulate everything and write at the end. This survives session crashes.
-
-Never make a binding architectural decision without user input. If the user is
-unsure, present 2-4 options with pros/cons before asking them to decide.
-
----
-
-## Recommended Next Steps
-
-- Run `/architecture-decision [title]` for each required ADR listed in Phase 6 — Foundation layer ADRs first
-- Run `/create-control-manifest` once the required ADRs are written to produce the layer rules manifest
-- Run `/architecture-review` when all required ADRs are written and the architecture is signed off
-- **Puzzle / resource-flow game?** The designer's difficulty pipeline starts here:
-  `/gd-map-flow`. See `/gd-workflow-help` for the five phases.
+## 1. Arguments
+
+| Command | Runs |
+|---|---|
+| `/create-architecture` | **auto mode, chained**: detect the stage (§2), run it without questions, go on through the remaining stages and the verification to the final report |
+| `/create-architecture interactive` | the full guided walkthrough, starting at the detected stage; asks before going on to the next stage |
+| `/create-architecture map [tabs="Tab A, Tab B"]` | the map stage, interactive |
+| `/create-architecture design [all]` | the design stage, interactive, every undesigned in-scope system back-to-back (`all` is the default) |
+| `/create-architecture design <system>` | one system only — no queue, no auto-advance |
+| `/create-architecture design next` | one system: the first undesigned one in design order |
+| `/create-architecture design retrofit <path>` | fill the missing sections of one existing GDD (a bare path to an existing `.md` under `design/dev-system/` means the same) |
+| `/create-architecture arch [full \| layers \| data-flow \| api-boundaries \| adr-audit]` | the architecture stage, interactive; `full` (default) is every section, the others only that part |
+| any of the above + `auto` | that stage (or part) without questions |
+| … + `auto chain` | `chain` = when this stage's report is done, go on to the next stage in this same skill, still in auto mode |
+
+- **A bare command is auto.** No stage, no system name, no focus area → `auto chain`. Naming a
+  stage or a part keeps the interactive walkthrough for it unless `auto` is also typed. The word
+  `interactive` is how the guided walkthrough of the whole pipeline stays reachable.
+- **Auto mode: read `.claude/docs/auto-mode.md` first** — what the invocation authorises, the
+  markers, the open-questions file, verification, the final report. It may ask **once**, before it
+  starts, for a missing required input (auto-mode §2), then never again. On a bare run with no
+  `tabs=`, the in-scope tabs are every non-empty tab that is not a changelog; each is listed in
+  the index together with the out-of-scope ones.
+- A system name is normalised to kebab-case for the file name (`combat system` → `combat-system`).
+
+## 2. Stage detection (no stage named)
+
+Check in this order and **say in one line which stage was picked and why**:
+
+1. `docs/_session/active.md` records an unfinished run of this skill → resume that stage (§9).
+2. No `design/dev-system/dev-map-systems.md` → **map**.
+3. The index exists but the source moved on — its `Source` line names an older workbook or date, or the
+   source has tabs or top-level headings the index does not list → **map** (update in place, §6), so new
+   systems are not skipped.
+4. The index lists in-scope systems with status "Not Started" (or equivalent) → **design**.
+5. Every in-scope system has a document → **arch**.
+
+A stage that needs an earlier stage's output and does not find it stops with the usage line and
+the stage to run first: `design` without the index → "No systems index found. Run
+`/create-architecture map` first to map your systems and get the design order."; `arch` without
+the stack filled in → see `stages/architecture.md`.
+
+## 3. Where documents live — flat or by the designer's tabs
+
+Everything the developer writes is under `design/dev-system/`, all `dev-*`. The **header of the
+index** is the only place the organisation is stored; every stage reads it:
+
+- `Organisation` absent or flat → each system is `design/dev-system/dev-<system>.md`.
+- `Organisation: by designer tab` → each system is `design/dev-system/<Tab folder>/dev-<system>.md`,
+  `<Tab folder>` being the folder the index lists for that system's tab. The header also carries
+  `Source workbook`, `In scope: <tabs → folders>`, `Out of scope: <tabs>`.
+  - **Only systems of in-scope tabs** are designed. Out-of-scope tabs are not systems, never enter
+    the queue, have no GDD, and the architecture lists each as *"not covered"* — never invent
+    requirements for them.
+  - **Main systems, not small systems.** A main system is a top-level heading of a tab that owns
+    rules or state of its own. Variants — each mechanic, booster or screen listed inside one —
+    are rows or sub-sections of that system's document, never documents of their own. Hidden
+    "implicit" systems are not inferred in tab mode.
+
+In the stage files `dev-<system>.md` always means **this resolved path**. Scans of
+`design/dev-system/**/dev-*.md` for GDDs skip `dev-map-systems.md`, `dev-architecture*.md`,
+`dev-open-questions-*`, `dev-auto-verification-*`, `reviews/` and `adr/`.
+
+## 4. The designer's source
+
+This skill is run by the **developer alone**. Design decisions come from what the game designer
+already wrote, never from an interview and never from you.
+
+- **Workbook.** `Glob` for `*.xlsx` under `docs/` and the project root; list tabs and read them
+  with `.claude/tools/gdd-sync` (procedure in its README). A GDD that only exists as a web sheet
+  is normally exported to `.xlsx` into the project first — without a readable source nothing in
+  the tabs can be quoted.
+- **Sheet open in a browser, no `.xlsx` in the project.** If the sheet is open in a browser the
+  agent can read (for example a logged-in browser pane), auto mode may read the tabs **live as
+  text** instead of stopping. Record `Source: read live <date> — no exported workbook` in the
+  index header, cite `Tab!rN` by the row numbers of that text export, and **never download or edit
+  the sheet**. Interactive mode offers this or the export and lets the developer choose.
+- **Search order for facts about a system:** (1) `design/gdd/gd-*.md` — concept, pillars,
+  `gd-difficulty-model.md`, `gd-level-definition.md`, `gd-mechanics/*.md`, `gd-mechanic-mix.md`,
+  `gd-mechanic-object-mix.md`, `gd-level-intent.md`; (2) the workbook — in tab mode the system's
+  **source tab first**; the workbook wins over a derived `.md` when they disagree; (3) other
+  designer-written `design/gdd/*.md` and `docs/features/*.md`.
+- **Required source.** Flat mode: `design/gdd/gd-game-concept.md` — missing → stop: "No game
+  concept found at `design/gdd/gd-game-concept.md`. Run `/brainstorm` first to create one, then
+  come back." Tab mode: the workbook is the required source; the concept is read if it exists and
+  never stopped for.
+- Every value written carries its source (`file:line` or `Tab!cell`). Say which paths were
+  searched — "nothing found" is a claim too (`CLAUDE.md` §5).
+- **Never fill in** difficulty, balance, prices, drop rates, palettes or any number or rule the
+  designer owns (`CLAUDE.md` §10). Never edit the designer's files.
+- **Token-like strings.** If the source holds keys, secrets or anything that looks like a
+  credential, do not copy it into any document: write `UNCLEAR — credential-like value, not
+  copied` and list the cell as an open question for the developer.
+
+## 5. Collaborative protocol (interactive mode)
+
+1. **Question → Options → Decision → Draft → Approval** at every step. Load context silently —
+   do not narrate file reads — then present findings.
+2. `AskUserQuestion` at every decision point (explain in text, capture with the widget). When
+   the developer is unsure about a technical choice, present 2–4 options with pros and cons.
+3. **"May I write to `<path>`?"** before every file write; write only after "yes". A declined
+   write ends the step with **Verdict: BLOCKED**.
+4. **Incremental writing.** Each approved section is written at once, never accumulated to the
+   end — it is what survives a crash.
+5. **Show where every decision comes from**: designer docs with source, dependency GDDs, pillars,
+   or `[PLACEHOLDER]` from the developer.
+6. **Never** generate a whole index, GDD or architecture and present it as done; never write a
+   section without approval; never start designing a system without confirmation; never
+   contradict an approved GDD without flagging it; never make a binding architectural decision
+   without the developer.
+7. **No agents by default.** Spawn a specialist only when the developer asks (routing table at
+   the end of `reference/design-sections.md`). The agent returns a proposal; the main session
+   presents it, the developer decides, the main session writes. A number proposed by an agent is
+   still `[PLACEHOLDER]`, not a designer fact.
+
+## 6. Auto mode — what is common to the three stages
+
+`auto-mode.md` is the rule; each stage file ends with its own auto specifics. Common to all:
+
+- No prompts, no approval widgets, no "May I write". Every document opens with the Status banner
+  (auto-mode §4); every value is cited and marked (auto-mode §3).
+- **Existing output is updated in place, never recreated.** An index gets new rows; an
+  architecture gets a new version section; old content is kept. A system that already has a
+  document is **not redrafted**. The report names the older documents that were not re-read
+  against the new source.
+- The final report (auto-mode §9) is always printed; with `chain` (or a bare run) the next stage
+  starts after it: map → design → verification (auto-mode §6) → arch. Chaining stops, and says
+  why, under the conditions of auto-mode §8.
+
+## 7. Session state
+
+After every milestone (index written, skeleton created, each section written, system finished,
+priorities changed, architecture section written) update `docs/_session/active.md`: `Glob` for
+it; absent → create with **Write**; present → **Edit** the fields. Never Edit a file that may not
+exist. Fields: Task, Stage, Mode (interactive / auto), Current system and section, File, Next;
+in the design stage also the **Queue** in order, each system marked done / current / pending.
+
+## 8. Context window
+
+At or above 70% context (check after each written section), append:
+
+> **Context is approaching the limit (≥70%).** Progress is saved in `[files written]`. Open a
+> fresh Claude Code session and run `[the same command]` — it resumes where this stopped.
+
+In the design queue, 70% is a valid answer to "continue to the next system?": recommend stopping
+even if the developer would say yes. Auto mode: finish the system in progress, record state,
+report the exact command to resume.
+
+## 9. Recovery and resume
+
+After a compaction, crash, new session or a deliberate stop:
+
+1. Read `docs/_session/active.md`: stage, mode, current system, completed sections, the queue.
+2. Read the current document from file — the file is the truth, not the conversation. Sections
+   with real content are done; `[To be designed]` still needs work. An existing index or
+   architecture is **resumed and updated**, not rebuilt.
+3. Continue from the next incomplete section; do not re-discuss completed ones.
+4. Design queue: the recorded queue is authoritative. Do not re-run finished systems, do not
+   re-ask which systems to include, do not build a new queue while one is recorded in progress.
+5. A subagent that stopped at a usage or turn limit is **resumed** with its context, not
+   restarted.
+
+## 10. Run the stage
+
+Read `stages/<stage>.md` (`map.md`, `design.md`, `architecture.md`) and follow it in order. When
+it ends, **continue with the next stage**: interactive asks first; `auto chain` and a bare run
+just go on.
+
+After the `arch` stage: `/architecture-decision [title]` for each required ADR (Foundation
+first) → `/create-control-manifest` → `/architecture-review`. For a puzzle / resource-flow game
+the designer's difficulty pipeline starts at `/gd-map-flow` (`/gd-workflow-help`).

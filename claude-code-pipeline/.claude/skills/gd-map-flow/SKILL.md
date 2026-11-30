@@ -26,7 +26,7 @@ skills have no shared vocabulary to talk in.
 3. If `design/gdd/gd-flow-map.md` already exists → read it, ask "update or rewrite?".
 
 If there is no GDD at all: warn that mapping from memory will drift, suggest running
-`/design-system` first — but allow continuing if the designer wants to.
+`/create-architecture design` first — but allow continuing if the designer wants to.
 
 ## 1. Interview — the five components
 

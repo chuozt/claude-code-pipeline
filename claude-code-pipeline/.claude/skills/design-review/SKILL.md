@@ -205,7 +205,7 @@ After all revisions are complete, show a summary table (blocker → fix applied)
 - Options:
   - `[A] Re-review in a new session — run /design-review [doc-path] after /clear`
   - `[B] Accept revisions and mark Approved — update systems index, skip re-review`
-  - `[C] Move to next system — /design-system [next-system] (#N in design order)`
+  - `[C] Move to next system — /create-architecture design [next-system] (#N in design order)`
   - `[D] Stop here`
 
 Never end the revision flow with plain text. Always close with this widget.
@@ -247,7 +247,7 @@ Build the option list dynamically — only include options that are genuinely ne
 - `[_] Run /design-review [other-gdd-path] — [system name] is still [In Review / NEEDS REVISION]` (include if another GDD needs review)
 - `[_] Run /consistency-check — verify this GDD's values don't conflict with existing GDDs` (always include if ≥1 other GDD exists)
 - `[_] Run /review-all-gdds — holistic design-theory review across all designed systems` (include if ≥2 GDDs exist)
-- `[_] Run /design-system [next-system] — next in design order` (always include, name the actual system)
+- `[_] Run /create-architecture design [next-system] — next in design order` (always include, name the actual system)
 - `[_] Stop here`
 
 Assign letters A, B, C… only to included options. Mark the most pipeline-advancing option as `(recommended)`.

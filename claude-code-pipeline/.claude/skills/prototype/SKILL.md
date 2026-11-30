@@ -124,7 +124,7 @@ final; update the REPORT.md `Recommendation` section if it differs from the prot
 
 Output a summary to the user: the core question, the result, the prototyper's initial recommendation, and the developer's final decision. Link to the full report at `prototypes/[concept-name]/REPORT.md`.
 
-If **PROCEED**: run `/design-system` to begin the production GDD for this mechanic, or `/architecture-decision` to record key technical decisions before implementation.
+If **PROCEED**: run `/create-architecture design` to begin the production GDD for this mechanic, or `/architecture-decision` to record key technical decisions before implementation.
 
 If **PIVOT** or **KILL**: no further action needed — the prototype report is the deliverable.
 
@@ -142,7 +142,7 @@ Verdict: **COMPLETE** — prototype finished. Recommendation is PROCEED, PIVOT, 
 
 ## Recommended Next Steps
 
-- **If PROCEED**: Run `/design-system [mechanic]` to author the production GDD, or `/architecture-decision` to record key technical decisions before implementation
+- **If PROCEED**: Run `/create-architecture design [mechanic]` to author the production GDD, or `/architecture-decision` to record key technical decisions before implementation
 - **If PIVOT**: Run `/prototype [revised-concept]` to test the adjusted direction
 - **If KILL**: No further action required — the prototype report is the deliverable
 - Run `/playtest-report` to formally document any playtest sessions conducted during prototyping

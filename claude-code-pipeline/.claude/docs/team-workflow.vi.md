@@ -16,7 +16,7 @@ Developer và designer không bao giờ bàn giao qua chat. Bàn giao bằng fil
 | Thư mục / file | Ai ghi | Ai đọc | Bên còn lại được… |
 |---|---|---|---|
 | `design/gdd/gd-game-concept.md`, workbook `.xlsx` gốc | Designer | Cả hai | góp ý, không sửa |
-| `design/dev-system/dev-<system>.md` (GDD) — hoặc `design/dev-system/<folder tab>/dev-<system>.md` khi tổ chức theo tab của designer (`/map-systems` Phase 0) | Dev, một mình, chạy `/design-system` — giá trị design trích từ docs của designer | Cả hai | sửa các `[PLACEHOLDER]` qua Open Questions |
+| `design/dev-system/dev-<system>.md` (GDD) — hoặc `design/dev-system/<folder tab>/dev-<system>.md` khi tổ chức theo tab của designer (`/create-architecture map`) | Dev, một mình, chạy `/create-architecture design` — giá trị design trích từ docs của designer | Cả hai | sửa các `[PLACEHOLDER]` qua Open Questions |
 | `design/gdd/gd-*.md` (flow map, difficulty model, mix matrix, level definition, level intent) | Designer, qua các skill `gd-*` | Dev, simulation, generator | chỉ đọc |
 | `design/levels/level-curves.md` | Dòng Designed: `/gd-level-intent` · Dòng Measured: `/gd-level-audit` | Cả hai | chỉ dòng của mình |
 | `design/dev-system/`, ADR, code trong `Assets/` | Dev | Designer chỉ qua dev | không bao giờ đụng |
@@ -83,9 +83,9 @@ Phase 4      sau soft launch: calibrate, quay lại phase 3
 
 | 1A — Developer | 1B — Designer (trong `/gd-mode`) |
 |---|---|
-| `/map-systems` → `dev-map-systems.md` | `/gd-map-flow` → `gd-flow-map.md` (**đầu tiên**, từ vựng cho mọi bước sau) |
-| `/design-system` → mỗi system một GDD, **chỉ dev**. Luật, con số, khoảng giá trị trích từ docs của designer (file 1B, `.xlsx`) và dev xác nhận; docs chưa có thì dev điền giá trị tạm gắn `[PLACEHOLDER]` (hoặc `UNDEFINED`) kèm Open Question cho designer. Không hỏi cảm tính, không spawn agent trừ khi dev yêu cầu | `/gd-core-difficulty` → `gd-difficulty-model.md` |
-| `/create-architecture` → tách Model/View, danh sách ADR | `/gd-mechanic-difficulty` × từng mechanic |
+| `/create-architecture map` → `dev-map-systems.md` | `/gd-map-flow` → `gd-flow-map.md` (**đầu tiên**, từ vựng cho mọi bước sau) |
+| `/create-architecture design` → mỗi system một GDD, **chỉ dev**. Luật, con số, khoảng giá trị trích từ docs của designer (file 1B, `.xlsx`) và dev xác nhận; docs chưa có thì dev điền giá trị tạm gắn `[PLACEHOLDER]` (hoặc `UNDEFINED`) kèm Open Question cho designer. Không hỏi cảm tính, không spawn agent trừ khi dev yêu cầu | `/gd-core-difficulty` → `gd-difficulty-model.md` |
+| `/create-architecture arch` → tách Model/View, danh sách ADR | `/gd-mechanic-difficulty` × từng mechanic |
 | `/architecture-decision` × từng ADR bắt buộc | `/gd-mechanic-object-mix` + `/gd-mechanic-mix` (cả hai, trước bước sau) |
 | | `/gd-level-definition` → tier profile |
 
@@ -93,8 +93,10 @@ Designer không tham gia session 1A. Designer xử lý Open Questions của các
 xác nhận hoặc thay từng `[PLACEHOLDER]` trong GDD và field config tương ứng — tốt nhất sau khi
 1B đã có các file độ khó, vì chúng chốt được phần lớn con số.
 
-**Chế độ tự chạy (tùy chọn, dành cho dev).** `/map-systems auto`, `/design-system auto` và
-`/create-architecture auto` (`docs/auto-mode.md`) chạy không hỏi, soạn từ workbook của designer.
+**Chế độ tự chạy (dành cho dev).** Ba dòng đầu của 1A là ba stage của cùng một skill. Gõ
+`/create-architecture` không tham số là tự chạy: tự nhận ra đang ở stage nào rồi chạy tiếp không
+hỏi; gõ tên stage thì chạy có hỏi, trừ khi thêm `auto`; `/create-architecture interactive` là bản
+hướng dẫn từng bước (`docs/auto-mode.md`). Bản tự chạy soạn từ workbook của designer.
 Chỗ nguồn không nói được ghi `UNDEFINED`, chỗ mơ hồ ghi `UNCLEAR`, chỗ AI tự suy ghi `[INFERRED]`,
 mọi giá trị đều có nguồn, và mọi điểm còn mở gom vào một file `dev-open-questions-<ngày>.md`. Nó
 tiết kiệm thời gian chờ, **không** tiết kiệm review: phải dành giờ rà danh sách đó và kiểm mẫu

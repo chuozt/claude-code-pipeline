@@ -2,7 +2,7 @@
 
 The design source of truth is the designer's xlsx workbook (they own it and will keep
 updating it). The `.md` files under `design/gdd/` are derived copies that serve the skills
-(`/design-system`, `/create-architecture`, …). **Never hand-edit content that originates in
+(`/create-architecture` and its three stages, …). **Never hand-edit content that originates in
 the xlsx** — edit the xlsx and sync downward.
 
 > Project-specific values below (`<workbook path>`, the sheet map) are filled in by the

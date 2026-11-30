@@ -309,7 +309,7 @@ the combat-crafting loop engaging for 30+ minute sessions"]
 - [ ] Get concept approval from the developer
 - [ ] Fill in the stack tables in `CLAUDE.md` §1 and `project_setup.md` §1 (`/project-overview` drafts them)
 - [ ] Create game pillars document (`/design-review` to validate)
-- [ ] Decompose concept into systems (`/map-systems` — maps dependencies, assigns priorities, guides per-system GDD writing)
+- [ ] Decompose concept into systems (`/create-architecture map` — maps dependencies, assigns priorities, guides per-system GDD writing)
 - [ ] Create first architecture decision record (`/architecture-decision`)
 - [ ] Prototype core loop (`/prototype [core-mechanic]`)
 - [ ] Validate core loop with playtest (`/playtest-report`)

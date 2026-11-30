@@ -253,10 +253,10 @@ If yes, generate the document using the template at `.claude/docs/templates/game
    pre-production pipeline). List ALL steps — do not abbreviate or truncate:
    1. "Run `/project-overview`, then fill the stack in `project_setup.md` §1"
    2. "Use `/design-review design/gdd/gd-game-concept.md` to validate concept completeness before going downstream"
-   3. "Decompose the concept into individual systems with `/map-systems` — maps dependencies, assigns priorities, and creates the systems index"
-   4. "Author per-system GDDs with `/design-system` — guided, section-by-section GDD writing for each system identified in step 3"
-   5. "Plan the technical architecture with `/create-architecture` — produces the master architecture blueprint and Required ADR list"
-   6. "Record key architectural decisions with `/architecture-decision (×N)` — write one ADR per decision in the Required ADR list from `/create-architecture`"
+   3. "Decompose the concept into individual systems with `/create-architecture map` — maps dependencies, assigns priorities, and creates the systems index"
+   4. "Author per-system GDDs with `/create-architecture design` — guided, section-by-section GDD writing for each system identified in step 3"
+   5. "Plan the technical architecture with `/create-architecture arch` — produces the master architecture blueprint and Required ADR list"
+   6. "Record key architectural decisions with `/architecture-decision (×N)` — write one ADR per decision in the Required ADR list from `/create-architecture arch`"
    7. "Review the whole design set with `/review-all-gdds` before committing to production"
    8. "Prototype the riskiest system with `/prototype [core-mechanic]` — validate the core loop before full implementation"
    9. "Run `/playtest-report` after the prototype to validate the core hypothesis"
@@ -284,7 +284,7 @@ append this notice to the current response before continuing:
 
 After the game concept is written, follow the pre-production pipeline in order:
 1. `/project-overview` — snapshot the project, then fill the stack in `project_setup.md` §1
-2. `/map-systems` — decompose the concept into individual systems with dependencies
-3. `/design-system [first-system]` — author per-system GDDs in dependency order
-4. `/create-architecture` — produce the master architecture blueprint
+2. `/create-architecture map` — decompose the concept into individual systems with dependencies
+3. `/create-architecture design [first-system]` — author per-system GDDs in dependency order
+4. `/create-architecture arch` — produce the master architecture blueprint
 5. `/review-all-gdds` — cross-check every GDD before committing to production

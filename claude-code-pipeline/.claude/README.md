@@ -64,7 +64,7 @@ Run `/gd-workflow-help` for the full table with expected outputs and a "you are 
 
 ```
 Phase 1A  idea → architecture       (developer track)
-  map-systems · design-system · create-architecture
+  create-architecture  (stages: map · design · arch — no argument = auto from the detected stage)
   (start · brainstorm exist as standalone commands, not tracked steps of this pipeline)
 
 Phase 1B  define difficulty          (game designer track — no bot, no code)
@@ -101,7 +101,7 @@ project root, creating each folder the first time it is actually needed.
 | Path | Written by | Holds |
 |---|---|---|
 | `design/gdd/` | the designer: `brainstorm`, the phase-1B `gd-*` skills, `gdd-sync` | `gd-game-concept.md`, `gd-flow-map.md`, `gd-difficulty-model.md`, `gd-mechanics/`, the two mix matrices, `gd-level-definition.md`, `gd-level-roadmap.md` (staged levels), `gd-level-intent.md` |
-| `design/dev-system/` | the developer: `map-systems`, `design-system`, `create-architecture`, `architecture-decision` | `dev-map-systems.md`, `dev-<system>.md` GDDs (flat, or in one folder per designer tab), `dev-architecture.md`, `adr/`, reviews |
+| `design/dev-system/` | the developer: `create-architecture` (map · design · arch), `architecture-decision` | `dev-map-systems.md`, `dev-<system>.md` GDDs (flat, or in one folder per designer tab), `dev-architecture.md`, `adr/`, reviews |
 | `design/bot/` | `gd-bot-playstyle` (phase 2) | `bot-playstyle.md` |
 | `design/levels/` | `gd-level-intent` (Designed rows), `gd-level-audit` (Measured rows, audit reports) (phase 3) | `level-curves.md`, `level-audit-<date>.md` |
 | `design/calibration/` | `gd-calibrate` (phase 4) | `calibration-<date>.md` |

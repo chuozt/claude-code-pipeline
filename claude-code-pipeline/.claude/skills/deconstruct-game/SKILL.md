@@ -14,7 +14,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, AskUserQuestion, WebSearch, WebFet
 > **Output:** when a report is requested, write it to `design/research/deconstruct-<game>-<date>.md`
 > (ask first, per `CLAUDE.md` §4). Reports are research, not GDDs: the 8-section rule of
 > `rules/design-docs.md` does not apply to them. Nothing here changes a pipeline file by itself;
-> a lesson the team adopts goes through the normal skills (`/brainstorm`, `/design-system`,
+> a lesson the team adopts goes through the normal skills (`/brainstorm`, `/create-architecture design`,
 > `/quick-design`). Related: `/gd-systems-interaction` and `/gd-balance-analyst` analyse *our*
 > game; this one analyses someone else's.
 

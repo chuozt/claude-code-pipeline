@@ -58,12 +58,12 @@ The user needs creative exploration before anything else.
    **Concept phase:**
    - `/brainstorm open` — discover your game concept
    - `/project-overview` — snapshot the project, then fill the stack in `project_setup.md` §1
-   - `/map-systems` — decompose the concept into systems
-   - `/design-system` — author a GDD for each MVP system
+   - `/create-architecture map` — decompose the concept into systems
+   - `/create-architecture design` — author a GDD for each MVP system
    - `/review-all-gdds` — cross-system consistency check
    - `/review-all-gdds` — cross-check every GDD before architecture work
    **Architecture phase:**
-   - `/create-architecture` — produce the master architecture blueprint and Required ADR list
+   - `/create-architecture arch` — produce the master architecture blueprint and Required ADR list
    - `/architecture-decision (×N)` — record key technical decisions, following the Required ADR list
    - `/create-control-manifest` — compile decisions into an actionable rules sheet
    - `/architecture-review` — validate architecture coverage
@@ -82,12 +82,12 @@ The user needs creative exploration before anything else.
    **Concept phase:**
    - `/brainstorm [hint]` — develop the idea into a full concept
    - `/project-overview` — snapshot the project, then fill the stack in `project_setup.md` §1
-   - `/map-systems` — decompose the concept into systems
-   - `/design-system` — author a GDD for each MVP system
+   - `/create-architecture map` — decompose the concept into systems
+   - `/create-architecture design` — author a GDD for each MVP system
    - `/review-all-gdds` — cross-system consistency check
    - `/review-all-gdds` — cross-check every GDD before architecture work
    **Architecture phase:**
-   - `/create-architecture` — produce the master architecture blueprint and Required ADR list
+   - `/create-architecture arch` — produce the master architecture blueprint and Required ADR list
    - `/architecture-decision (×N)` — record key technical decisions, following the Required ADR list
    - `/create-control-manifest` — compile decisions into an actionable rules sheet
    - `/architecture-review` — validate architecture coverage
@@ -109,12 +109,12 @@ The user needs creative exploration before anything else.
    **Concept phase:**
    - `/brainstorm` or `/project-overview` — (their pick from step 2)
    - `/design-review` — validate the concept doc
-   - `/map-systems` — decompose the concept into individual systems
-   - `/design-system` — author a GDD for each MVP system
+   - `/create-architecture map` — decompose the concept into individual systems
+   - `/create-architecture design` — author a GDD for each MVP system
    - `/review-all-gdds` — cross-system consistency check
    - `/review-all-gdds` — cross-check every GDD before architecture work
    **Architecture phase:**
-   - `/create-architecture` — produce the master architecture blueprint and Required ADR list
+   - `/create-architecture arch` — produce the master architecture blueprint and Required ADR list
    - `/architecture-decision (×N)` — record key technical decisions, following the Required ADR list
    - `/create-control-manifest` — compile decisions into an actionable rules sheet
    - `/architecture-review` — validate architecture coverage
@@ -144,7 +144,7 @@ The user needs creative exploration before anything else.
    - `/project-stage-detect` — phase detection + existence gaps
    - `/review-all-gdds` — cross-document consistency audit
    - `/project-overview` — if the stack is still `<...>`
-   - `/design-system retrofit [path]` — fill missing GDD sections
+   - `/create-architecture design retrofit [path]` — fill missing GDD sections
    - `/architecture-decision retrofit [path]` — add missing ADR sections
    - `/architecture-review` — bootstrap the TR requirement registry
    - `/gd-workflow-help` — see which pipeline phase to resume from
